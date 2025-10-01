@@ -1,0 +1,140 @@
+
+TASK 4: Network Intrusion Detection System (NIDS)
+
+### Objective:
+
+To set up a Network-based Intrusion Detection System (NIDS) using Snort (or Suricata) to monitor and analyze network traffic, detect potential attacks, and alert administrators of suspicious or malicious activities.
+
+---
+
+### 1. Setting up the NIDS using Snort**
+
+Step 1: Install Snort on the system.
+For Ubuntu/Linux:
+
+sudo apt update
+sudo apt install snort -y
+
+Step 2: Verify the installation:
+
+snort -V
+
+Step 3: Configure the network interface for monitoring mode:
+ 
+sudo ifconfig eth0 promisc
+
+
+or (in newer systems)
+
+sudo ip link set eth0 promisc on
+
+
+Step 4: Identify your network interface:
+
+ip addr
+
+
+---
+
+### 2. Configure Rules and Alerts
+
+Snort uses rules to detect suspicious patterns in network traffic.
+Rules are defined in `/etc/snort/rules/`.
+
+Example of a custom rule:
+
+
+alert icmp any any -> any any (msg:"ICMP Packet Detected"; sid:1000001; rev:1;)
+
+
+Explanation:
+
+* `alert` → Action type (generate an alert)
+* `icmp` → Protocol type
+* `any any -> any any` → Source & destination IP and ports
+* `msg` → Custom alert message
+* `sid` → Snort rule ID
+
+After adding rules, test configuration:
+
+sudo snort -T -c /etc/snort/snort.conf
+
+
+---
+
+### 3. Monitor Network Traffic Continuously
+
+Run Snort in packet sniffing mode:
+
+
+sudo snort -A console -i eth0
+
+
+Run Snort in NIDS mode with your configuration:
+
+sudo snort -A console -q -c /etc/snort/snort.conf -i eth0
+
+
+This will continuously monitor traffic and display alerts in real time for any rule-triggered activity.
+
+---
+
+### 4. Implement Response Mechanisms
+
+When an intrusion is detected:
+
+* Generate alerts on the console or log file (`/var/log/snort/alert`)
+* Send email notifications or syslog messages** for serious attacks
+* Optionally, use Snort-inline or **Suricata IPS to block malicious packets automatically.
+
+Example of log monitoring:
+
+sudo tail -f /var/log/snort/alert
+
+
+Possible response actions:
+
+* Blocking IPs via firewall (`iptables` or `ufw`)
+* Isolating infected systems
+* Notifying administrators
+
+---
+
+### 5. Visualize Detected Attacks (Optional but Recommended)
+
+You can use visualization tools for better insight:
+
+Tools:
+
+* BASE (Basic Analysis and Security Engine)
+* Snorby
+* ELK Stack (Elasticsearch, Logstash, Kibana)
+* Grafana with Snort/Suricata dashboards
+
+Example:
+Use Kibana dashboard to visualize:
+
+* Attack types
+* Source IPs
+* Timestamps
+* Frequency of alerts
+
+---
+
+### Result / Output:
+
+The NIDS successfully:
+
+* Monitored network traffic in real time.
+* Detected suspicious ICMP packets and other attacks.
+* Generated alerts for identified threats.
+* (Optional) Displayed attack trends through visualization dashboards.
+
+---
+
+### Conclusion:
+
+The **Network Intrusion Detection System (NIDS)** using **Snort** effectively monitors network traffic, detects potential intrusions, and generates alerts for administrators. Implementing visualization tools enhances understanding of attack patterns, helping improve overall **network security and incident response**.
+
+---
+
